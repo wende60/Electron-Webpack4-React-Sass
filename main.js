@@ -1,72 +1,62 @@
 'use strict';
 
-const electron = require('electron');
-const { app, BrowserWindow, crashReporter, ipcMain, dialog } = electron;
-const fs = require('fs');
-
-ipcMain.on('synchronous-message', (event, arg) => {
-  // console.info('ipcMain', arg);
-  saveFile('my_testfile.txt', arg);
-  event.returnValue = 'done'
-});
-
-const saveFile = (defaultPath, fileContent) => {
-  dialog.showSaveDialog({ defaultPath }, fileName => {
-    if (fileName) {
-      fs.writeFile(fileName, fileContent, 'utf8', err => {
-
-      });
-    }
-  });
-}
-
-// Report crashes to our server.
-crashReporter.start({
-  productName: 'electron-react-sass',
-  companyName: 'kgde',
-  submitURL: '',
-  uploadToServer: false
-});
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const fs = require('fs/promises');
+const path = require('path');
 
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
-var mainWindow = null;
+let mainWindow = null;
+
+// Called from the window, see preload.js and src/components/Home/Home.js
+ipcMain.handle('save-file', async (event, { defaultPath, fileContent }) => {
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, { defaultPath });
+  if (canceled || !filePath) {
+    return;
+  }
+  try {
+    await fs.writeFile(filePath, fileContent, 'utf8');
+  } catch (error) {
+    dialog.showErrorBox('ElectronReactSass', error.message);
+  }
+});
+
+const createWindow = () => {
+  mainWindow = new BrowserWindow({
+    width: 800,
+    height: 600,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js')
+    }
+  });
+
+  // and load the app.html of the app.
+  mainWindow.loadFile(path.join(__dirname, 'app.html'));
+
+  // Open the DevTools.
+  if (process.argv.includes('debug')) {
+    mainWindow.webContents.openDevTools();
+  }
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+};
 
 // Quit when all windows are closed.
-app.on('window-all-closed', function() {
+app.on('window-all-closed', () => {
   // On OS X it is common for applications and their menu bar
   // to stay active until the user quits explicitly with Cmd + Q
-  if (process.platform != 'darwin') {
+  if (process.platform !== 'darwin') {
     app.quit();
   }
 });
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-app.on('ready', function() {
-  // Create the browser window.
-  mainWindow = new BrowserWindow({
-    width: 800, 
-    height: 600,
-    webPreferences: {
-      nodeIntegration: true
-    }    
-  });
-
-  // and load the index.html of the app.
-  mainWindow.loadURL('file://' + __dirname + '/app.html');
-
-  // Open the DevTools.
-  const isDebug = typeof process.argv.find(item => item === 'debug') !== 'undefined';
-  if (isDebug) {
-    mainWindow.openDevTools();
+// macOS: reopen the window when the dock icon is clicked
+app.on('activate', () => {
+  if (app.isReady() && !mainWindow) {
+    createWindow();
   }
-
-  // Emitted when the window is closed.
-  mainWindow.on('closed', function() {
-    // Dereference the window object, usually you would store windows
-    // in an array if your app supports multi windows, this is the time
-    // when you should delete the corresponding element.
-    mainWindow = null;
-  });
 });
+
+app.whenReady().then(createWindow);
