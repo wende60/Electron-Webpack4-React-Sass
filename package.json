@@ -1,46 +1,38 @@
 {
-  "name": "Electron-Webpack2-React-Sass",
-  "version": "0.2.0",
+  "name": "electron-webpack-react-sass",
+  "version": "1.0.0",
   "author": "Joachim Wendenburg <kgde@wendenburg.de>",
   "main": "main.js",
   "devDependencies": {
-    "acorn": "^6.1.1",
-    "babel-cli": "^6.26.0",
-    "babel-core": "^6.26.3",
-    "babel-eslint": "^10.0.1",
-    "babel-loader": "^7.1.5",
-    "babel-plugin-transform-class-properties": "^6.24.1",
-    "babel-plugin-transform-runtime": "^6.23.0",
-    "babel-preset-env": "^1.7.0",
-    "babel-preset-react": "^6.24.1",
-    "babel-preset-stage-0": "^6.24.1",
-    "css-loader": "^2.1.1",
-    "electron": "^5.0.2",
-    "electron-packager": "^13.1.1",
-    "mini-css-extract-plugin": "^0.7.0",
-    "node-sass": "^4.12.0",
-    "raw-loader": "^2.0.0",
-    "sass-loader": "^7.1.0",
-    "webpack": "^4.32.2",
-    "webpack-cli": "^3.3.2",
-    "webpack-dev-server": "^3.5.0",
-    "webpack-merge": "^4.2.1"
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@electron/packager": "^20.3.1",
+    "babel-loader": "^10.1.1",
+    "css-loader": "^7.1.5",
+    "electron": "^45.8.2",
+    "mini-css-extract-plugin": "^2.10.2",
+    "sass": "^2.3.0",
+    "sass-loader": "^17.2.0",
+    "webpack": "^5.114.4",
+    "webpack-cli": "^8.0.0",
+    "webpack-dev-server": "^6.4.1",
+    "webpack-merge": "^6.0.1"
   },
   "scripts": {
     "build": "rm -rf build && webpack --config webpack.config.electron.js --mode production",
-    "web": "rm -rf build && webpack-dev-server --config webpack.config.web.js --mode development --hot --inline",
+    "web": "rm -rf build && webpack serve --config webpack.config.web.js --mode development",
     "//": "@TODO Linux 1024x1024.png, Win ico, Win works only with installed wine",
-    "packageMac": "electron-packager ./ ElectronReactSass --overwrite --platform=darwin --arch=x64 --icon=assets/timeTracker.icns --prune=true --out=bin",
+    "packageMac": "electron-packager ./ ElectronReactSass --overwrite --platform=darwin --arch=universal --app-bundle-id=com.electron.electronreactsass --icon=assets/timeTracker.icns --ignore='^/(src|bin|ignore|node_modules|assets)($|/)' --ignore='^/(webpack\\.config\\..*|index\\.html|README\\.md|package-lock\\.json)$' --out=bin",
     "packageLinux": "electron-packager ./ ElectronReactSass --overwrite --asar=true --platform=linux --arch=x64 --icon=assets/timeTracker.icns --prune=true --out=bin",
     "packageWin": "electron-packager ./ --overwrite --asar=true --platform=win32 --arch=ia32 --icon=assets/timeTracker.icns --prune=true --out=bin --version-string.CompanyName=CE --version-string.FileDescription=CE --version-string.ProductName=\"ElectronReactSass\"",
     "electronDebug": "npm run build && electron . debug",
     "electron": "npm run build && electron .",
-    "bin": "npm run build && npm run packageMac"
+    "bin": "npm run build && npm run packageMac && npm run signMac",
+    "signMac": "codesign --force --deep --sign - bin/ElectronReactSass-darwin-universal/ElectronReactSass.app && codesign --verify --deep --strict bin/ElectronReactSass-darwin-universal/ElectronReactSass.app"
   },
   "dependencies": {
-    "react": "^16.8.6",
-    "react-dom": "^16.8.6",
-    "pouchdb-browser": "^7.0.0",
-    "pouchdb-find": "^7.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

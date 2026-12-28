@@ -1,19 +1,14 @@
-const merge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 const baseConfig = require('./webpack.config.base');
 
-module.exports = (env, options) => {
-    const webpackConfig = baseConfig(env, options);
-
-    return merge.smart(webpackConfig, {
-        output: {
-            path: __dirname + '/build/',
-            publicPath: './build/',
-            filename: 'bundle.js'
-        },
-        optimization: {
-            nodeEnv: 'electron'
-        },
-        target: 'electron-main'
-    });
-};
-
+module.exports = merge(baseConfig, {
+    output: {
+        path: __dirname + '/build/',
+        publicPath: './build/',
+        filename: 'bundle.js'
+    },
+    // files are loaded from disk, download size does not matter
+    performance: {
+        hints: false
+    }
+});
